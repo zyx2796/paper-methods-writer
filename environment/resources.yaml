@@ -1,0 +1,24 @@
+resources:
+  - name: skill-entrypoint
+    path: ../SKILL.md
+    description: Primary Agent Skill specification for methods & experiments section writing
+  - name: core-cli
+    path: ../scripts/core.py
+    description: Inventory / search / quotes / check CLI (Python 3.10+ stdlib)
+  - name: structured-reconcile
+    path: ../scripts/structured.py
+    description: Run-bound fact reconciliation with conflict flagging
+  - name: evidence-bm25
+    path: ../scripts/evidence.py
+    description: Optional BM25 evidence index / search / quote verification (stdlib)
+  - name: consistency-checker
+    path: ../scripts/upstream/check_consistency.py
+    description: K-Dense (MIT) numeric and methods-results consistency checker
+  - name: consistency-template
+    path: ../assets/consistency_manifest_template.json
+    description: Bounded JSON registry template for check_consistency
+optional_python_dependencies:
+  - name: jsonschema
+    version: ">=4.23,<5"
+    used_for: stricter output_contract validation in core.py check
+    fallback: basic type/nested checks without jsonschema; remaining constraints verified manually
