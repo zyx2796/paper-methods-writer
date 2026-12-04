@@ -27,3 +27,11 @@
 - registry 中 `value=null`、`sample_size=null`、`unit=""` → check_consistency 分别报 `INVALID_FACT_VALUE / INVALID_RESULT_SAMPLE_SIZE / MISSING_FACT_FIELD`。
 
 > 注：本 Skill 以 `name: weekly-skill` 作为平台 harness 约定入口名（`/skills/weekly-skill`），原能力标识 `methods-repro` 见 git 历史。
+
+---
+
+## 附：v1.1.0 实测记录（2026-12-04）
+
+1. **新增确定性骨架渲染器 `scripts/render.py`**：`render.py skeleton --facts facts.json --conflicts conflicts.json --out methods_skeleton.md` 从抽取的事实清单一键生成六节骨架——运行覆盖总表、带 `文件+定位` 锚点的参数来源表、冲突并列清单、复现清单（seed/环境/硬件/命令/数据集缺失项自动生成最短追问）、缺口清单、原始证据表。表格与清单行政工作全部离线完成，agent 预算集中用于章节写作。
+2. **reconcile 畸形输入装甲**：facts 非列表/条目缺字段不再抛异常，降级为 `malformed_input` 诚实披露并继续可用。
+3. **资源清单全量声明修复**：v1.0 的 `environment/resources.yaml` 仅声明 6/16 文件——README、GITHUB_URL、examples、`scripts/upstream/_common.py`（check_consistency.py 的导入依赖）会被平台 ingress 丢弃。已重写为 16/16 全量声明。

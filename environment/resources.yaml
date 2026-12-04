@@ -1,22 +1,52 @@
 resources:
+  - name: github-url
+    path: ../GITHUB_URL.txt
+    description: Public source repository URL (judge reference)
+  - name: readme
+    path: ../README.md
+    description: Usage, method, applicability, limitations and maintenance info
   - name: skill-entrypoint
     path: ../SKILL.md
     description: Primary Agent Skill specification for methods & experiments section writing
-  - name: core-cli
-    path: ../scripts/core.py
-    description: Inventory / search / quotes / check CLI (Python 3.10+ stdlib)
-  - name: structured-reconcile
-    path: ../scripts/structured.py
-    description: Run-bound fact reconciliation with conflict flagging
-  - name: evidence-bm25
-    path: ../scripts/evidence.py
-    description: Optional BM25 evidence index / search / quote verification (stdlib)
-  - name: consistency-checker
-    path: ../scripts/upstream/check_consistency.py
-    description: K-Dense (MIT) numeric and methods-results consistency checker
   - name: consistency-template
     path: ../assets/consistency_manifest_template.json
     description: Bounded JSON registry template for check_consistency
+  - name: resource-manifest
+    path: ../environment/resources.yaml
+    description: Bundled resource manifest (this file)
+  - name: example-doc
+    path: ../examples/README.md
+    description: Minimal example walkthrough, marked as example (not a formal case)
+  - name: example-input
+    path: ../examples/input/facts.json
+    description: Example facts.json input for reconcile + skeleton rendering
+  - name: example-output
+    path: ../examples/output/conflicts.json
+    description: Example reconcile output (conflicts + run coverage), marked as example
+  - name: requirements
+    path: ../requirements.txt
+    description: Optional Python dependencies (jsonschema) with fallback note
+  - name: core-cli
+    path: ../scripts/core.py
+    description: Inventory / search / quotes / check CLI (Python 3.10+ stdlib)
+  - name: evidence-bm25
+    path: ../scripts/evidence.py
+    description: Optional BM25 evidence index / search / quote verification (stdlib)
+  - name: skeleton-renderer
+    path: ../scripts/render.py
+    description: Deterministic methods-section skeleton renderer: parameter table, conflicts, repro checklist, follow-up questions
+  - name: structured-reconcile
+    path: ../scripts/structured.py
+    description: Run-bound fact reconciliation with conflict flagging
+  - name: upstream-license
+    path: ../scripts/upstream/LICENSE.md
+    description: MIT license for reused K-Dense consistency tool
+  - name: upstream-common
+    path: ../scripts/upstream/_common.py
+    description: Shared helpers required by upstream/check_consistency.py import
+  - name: scripts-upstream-check_consistency-py
+    path: ../scripts/upstream/check_consistency.py
+    description: Bundled resource
 optional_python_dependencies:
   - name: jsonschema
     version: ">=4.23,<5"

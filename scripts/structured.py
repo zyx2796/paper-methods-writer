@@ -357,9 +357,21 @@ def citations(data):
 def reconcile(data):
     """Flag differing values without resolving experiment identity or source authority."""
     slots=defaultdict(list)
-    for f in data['facts']:
-        require(f,'run','parameter','file','locator')
-        if 'value' not in f: raise ValueError('value field missing')
+    malformed=[]
+    raw_facts=data.get('facts') if isinstance(data,dict) else None
+    if not isinstance(raw_facts,list):
+        raw_facts=[]
+        malformed.append({'issue':'facts_not_a_list','observed_type':type(raw_facts).__name__})
+    for f in raw_facts:
+        if not isinstance(f,dict):
+            malformed.append({'issue':'malformed_fact','observed_type':type(f).__name__,'observed':str(f)[:80]})
+            continue
+        try:
+            require(f,'run','parameter','file','locator')
+            if 'value' not in f: raise ValueError('value field missing')
+        except ValueError as _fv:
+            malformed.append({'issue':'incomplete_fact','id':f.get('id') or f.get('run'),'detail':str(_fv)})
+            continue
         slots[(f['run'],f['parameter'])].append(f)
     disagreements=[]
     conflict_keys=set()
@@ -368,17 +380,21 @@ def reconcile(data):
             disagreements.append({'run':run,'parameter':param,'observations':facts})
             conflict_keys.add((run,param))
     coverage=[]
-    for run,row in ids(data.get('required_runs',[])).items():
+    _rr = data.get('required_runs',[]) if isinstance(data,dict) else []
+    if isinstance(_rr,list):
+        _rr=[r for r in _rr if isinstance(r,dict)]
+    for run,row in ids(_rr).items():
         fields=[]
-        for param in dict.fromkeys(row['parameters']):
+        for param in dict.fromkeys(row['parameters'] if isinstance(row.get('parameters'),list) else []):
             records=slots.get((run,param),[])
             layers=Counter(f.get('basis','source_unspecified') for f in records)
             state='conflict' if (run,param) in conflict_keys else 'documented' if records else 'missing'
             fields.append({'parameter':param,'status':state,'source_kinds':dict(layers),
                            'observations':records})
         coverage.append({'run':run,'fields':fields})
-    return {'facts':data['facts'],'groups':len(slots),'review_conflicts':disagreements,
-            'run_coverage':coverage,'execution_verified_by_this_check':False}
+    return {'facts':raw_facts,'groups':len(slots),'review_conflicts':disagreements,
+            'run_coverage':coverage,'malformed_input':malformed,
+            'execution_verified_by_this_check':False}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -402,6 +418,6 @@ if __name__=='__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     try:
         sys.exit(main())
-    except (OSError,ValueError,TypeError,KeyError,ImportError) as exc:
+    except (OSError,ValueError,TypeError,KeyError,ImportError,AttributeError) as exc:
         print(json.dumps({'ok':False,'error':type(exc).__name__,'detail':str(exc)},ensure_ascii=False))
         sys.exit(2)
